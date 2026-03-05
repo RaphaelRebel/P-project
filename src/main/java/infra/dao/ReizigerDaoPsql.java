@@ -50,6 +50,8 @@ public class ReizigerDaoPsql implements IReizigerDao {
             statement.setInt(6, reiziger.getReizigerId());
 
             statement.executeUpdate();
+
+            statement.close();
         }
     }
 
@@ -67,7 +69,7 @@ public class ReizigerDaoPsql implements IReizigerDao {
     @Override
     public Reiziger findById(int id) throws SQLException {
 
-        String vindReizigerDoorId = "SELECT * FROM reiziger where reiziger_id = ?";
+        String vindReizigerDoorId = "SELECT reiziger_id, voorletters, tussenvoegsel, achternaam, geboortedatum FROM reiziger where reiziger_id = ?";
 
         try(PreparedStatement statement = connection.prepareStatement(vindReizigerDoorId)){
             statement.setInt(1, id);
@@ -86,7 +88,7 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
     @Override
     public List<Reiziger> findByGeboorteDatum(Date date) throws SQLException {
-        String vindReizigerDoorGeboortdatum = "select * from reiziger where geboortedatum = ?";
+        String vindReizigerDoorGeboortdatum = "select reiziger_id, voorletters, tussenvoegsel, achternaam, geboortedatum from reiziger where geboortedatum = ?";
         try(PreparedStatement statement = connection.prepareStatement(vindReizigerDoorGeboortdatum)){
             statement.setDate(1, date);
 
@@ -107,7 +109,7 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
     @Override
     public List<Reiziger> findAll() throws SQLException {
-        String alleReizigers = "select * from reiziger";
+        String alleReizigers = "select reiziger_id, voorletters, tussenvoegsel, achternaam, geboortedatum from reiziger";
         try(PreparedStatement statement = connection.prepareStatement(alleReizigers)){
             try(ResultSet result = statement.executeQuery()){
 

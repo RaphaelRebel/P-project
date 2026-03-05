@@ -1,17 +1,35 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    static void main() {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        IO.println(String.format("Hello and welcome!"));
+import domain.Reiziger;
+import infra.dao.ReizigerDaoPsql;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            IO.println("i = " + i);
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class Main {
+
+    ReizigerDaoPsql reizigerDao;
+
+     static void main(String[] args) throws SQLException {
+
+        // Eerst een connectie opzetten
+        Connection connection = DriverManager.getConnection(
+                "jdbc:postgresql://localhost/ovchip",  // jouw db naam
+                "raphaelrebel",                             // gebruikersnaam
+                "root"                              // wachtwoord
+        );
+
+        ReizigerDaoPsql reizigerDao = new ReizigerDaoPsql(connection);
+
+        Reiziger r1 = reizigerDao.findById(5);
+
+        if (r1 != null) {
+            System.out.println(r1.toString());
+        } else {
+            System.out.println("Geen reiziger gevonden met id 5");
         }
+
+        connection.close();
     }
 }

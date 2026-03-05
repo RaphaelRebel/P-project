@@ -2,52 +2,60 @@ package domain;
 
 public class Adres {
 
+    private int adresId;
+    private String postcode;
+    private String huisnummer;
+    private String straat;
+    private String woonplaats;
+
     private Reiziger reiziger;
 
     public int getAdresId() {
-        return 0;
+        return this.adresId;
     }
 
     public void setAdresId(int adresId) {
-
+        this.adresId = adresId;
     }
 
     public String getPostcode() {
-        return null;
+        return this.postcode;
     }
 
     public void setPostcode(String postcode) {
-
+        this.postcode = postcode;
     }
 
     public String getHuisnummer() {
-        return null;
+
+        return this.huisnummer;
     }
 
     public void setHuisnummer(String huisnummer) {
-
+        this.huisnummer = huisnummer;
     }
 
     public String getStraat() {
-        return null;
+        return this.straat;
     }
 
     public void setStraat(String straat) {
-
+        this.straat = straat;
     }
 
     public String getWoonplaats() {
-        return null;
+        return this.woonplaats;
     }
 
     public void setWoonplaats(String woonplaats) {
-
+        this.woonplaats = woonplaats;
     }
 
     public Reiziger getReiziger() {
-        return null;
+        return this.reiziger;
     }
 
     public void setReiziger(Reiziger reiziger) {
+        this.reiziger = reiziger;
     }
 }

@@ -49,8 +49,16 @@ public class Reiziger{
         this.achternaam = achternaam;
     }
 
-    public String ToString() {
-        return "";
+    public String toString() {
+        StringBuilder s = new StringBuilder();
+        s.append("Reiziger \n");
+        s.append("reiziger_id: ").append(this.getReizigerId()).append('\n');
+        s.append("voorletters: ").append(this.getVoorletters()).append('\n');
+        s.append("tussenvoegsel: ").append(this.getTussenvoegsel()).append('\n');
+        s.append("achternaam: ").append(this.getAchternaam()).append('\n');
+        s.append("geboortedatum: ").append(this.getGeboortedatum());
+
+        return String.format("%s", s);
     }
 
 
