@@ -37,7 +37,7 @@ public class AdresDaoPsql implements IAdresDao {
 
     @Override
     public void update(Adres adres) throws SQLException {
-        String updateReizigers = "UPDATE reiziger SET adres_id = ?, postcode = ?, huisnummer = ?, straat = ?, woonplaats = ?, reiziger_id = ? WHERE adres_id = ?";
+        String updateReizigers = "UPDATE adres SET adres_id = ?, postcode = ?, huisnummer = ?, straat = ?, woonplaats = ?, reiziger_id = ? WHERE adres_id = ?";
         try(PreparedStatement statement = connection.prepareStatement(updateReizigers)){
             statement.setInt(1, adres.getAdresId());
             statement.setString(2, adres.getPostcode());
@@ -71,7 +71,19 @@ public class AdresDaoPsql implements IAdresDao {
             try(ResultSet result = statement.executeQuery()){
                 if(result.next()){
 
-                    return configureAdres(result);
+                    Adres adres = new Adres();
+                    adres.setAdresId(result.getInt("adres_id"));
+                    adres.setPostcode(result.getString("postcode"));
+                    adres.setHuisnummer(result.getString("huisnummer"));
+                    adres.setStraat(result.getString("straat"));
+                    adres.setWoonplaats(result.getString("woonplaats"));
+
+                    if (this.reizigerDao != null) {
+                        Reiziger reiziger = this.reizigerDao.findById(result.getInt("reiziger_id"));
+                        adres.setReiziger(reiziger);
+                    }
+
+                    return adres;
                 }
 
                 return null;
@@ -81,13 +93,24 @@ public class AdresDaoPsql implements IAdresDao {
 
     @Override
     public Adres findByReiziger(Reiziger reiziger) throws SQLException {
-        String sql = "select * from adres where reiziger_id = ?";
+        String sql = "select adres_id, postcode, huisnummer, straat, woonplaats, reiziger_id from adres where reiziger_id = ?";
 
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, reiziger.getReizigerId());
             try (ResultSet rs = statement.executeQuery()) {
                 if (rs.next()){
-                    return configureAdres(rs);
+                    Adres adres = new Adres();
+                    adres.setAdresId(rs.getInt("adres_id"));
+                    adres.setPostcode(rs.getString("postcode"));
+                    adres.setHuisnummer(rs.getString("huisnummer"));
+                    adres.setStraat(rs.getString("straat"));
+                    adres.setWoonplaats(rs.getString("woonplaats"));
+
+                    if (this.reizigerDao != null) {
+                        adres.setReiziger(reiziger);
+                    }
+
+                    return adres;
                 }
 
                 return null;
@@ -104,7 +127,16 @@ public class AdresDaoPsql implements IAdresDao {
                 List<Adres> adressen = new ArrayList<>();
 
                 while(result.next()){
-                    Adres adres = configureAdres(result);
+                    Adres adres = new Adres();
+                    adres.setAdresId(result.getInt("adres_id"));
+                    adres.setPostcode(result.getString("postcode"));
+                    adres.setHuisnummer(result.getString("huisnummer"));
+                    adres.setStraat(result.getString("straat"));
+                    adres.setWoonplaats(result.getString("woonplaats"));
+                    if (this.reizigerDao != null) {
+                        Reiziger reiziger = this.reizigerDao.findById(result.getInt("reiziger_id"));
+                        adres.setReiziger(reiziger);
+                    }
 
                     adressen.add(adres);
                 }
@@ -112,19 +144,5 @@ public class AdresDaoPsql implements IAdresDao {
                 return adressen;
             }
         }
-    }
-
-    private Adres configureAdres(ResultSet rs) throws SQLException {
-        Adres adres = new Adres();
-        adres.setAdresId(rs.getInt("adres_id"));
-        adres.setPostcode(rs.getString("postcode"));
-        adres.setHuisnummer(rs.getString("huisnummer"));
-        adres.setStraat(rs.getString("straat"));
-        adres.setWoonplaats(rs.getString("woonplaats"));
-
-            Reiziger reiziger = reizigerDao.findById(rs.getInt("reiziger_id"));
-            adres.setReiziger(reiziger);
-
-        return adres;
     }
 }

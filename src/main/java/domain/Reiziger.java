@@ -58,6 +58,22 @@ public class Reiziger{
         s.append("achternaam: ").append(this.getAchternaam()).append('\n');
         s.append("geboortedatum: ").append(this.getGeboortedatum());
 
+        if(this.adres != null){
+            s.append("\n");
+            s.append(this.adres.toString());
+        } else{
+            s.append("\nGeen adres beschikbaar");
+        }
+
+        if(this.ovChipkaart != null){
+            for(OvChipkaart kaart : this.ovChipkaart){
+                s.append("\n");
+                s.append(kaart.toString());
+            }
+        } else {
+            s.append("\nGeen ov-chipkaart beschikbaar");
+        }
+
         return String.format("%s", s);
     }
 

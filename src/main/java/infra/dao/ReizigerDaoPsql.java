@@ -1,9 +1,6 @@
 package infra.dao;
 
-import domain.IAdresDao;
-import domain.IOvChipkaartDao;
-import domain.IReizigerDao;
-import domain.Reiziger;
+import domain.*;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -26,16 +23,19 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
     @Override
     public void save(Reiziger reiziger) throws SQLException {
-        PreparedStatement  statement = connection.prepareStatement("INSERT INTO reiziger (reiziger_id, voorletters, tussenvoegsel, achternaam, geboortedatum) VALUES (?, ?, ?, ?, ?)");
-        statement.setInt(1, reiziger.getReizigerId());
-        statement.setString(2, reiziger.getVoorletters());
-        statement.setString(3, reiziger.getTussenvoegsel());
-        statement.setString(4, reiziger.getAchternaam());
-        statement.setDate(5, reiziger.getGeboortedatum());
+        String sql = "INSERT INTO reiziger (reiziger_id, voorletters, tussenvoegsel, achternaam, geboortedatum) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, reiziger.getReizigerId());
+            statement.setString(2, reiziger.getVoorletters());
+            statement.setString(3, reiziger.getTussenvoegsel());
+            statement.setString(4, reiziger.getAchternaam());
+            statement.setDate(5, reiziger.getGeboortedatum());
+            statement.executeUpdate();
+        }
 
-        statement.executeUpdate();
-
-        statement.close();
+        if (adresDao != null && reiziger.getAdres() != null) {
+           this.adresDao.save(reiziger.getAdres());
+        }
     }
 
     @Override
@@ -51,12 +51,20 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
             statement.executeUpdate();
 
-            statement.close();
+        }
+
+        if (adresDao != null && reiziger.getAdres() != null) {
+            adresDao.update(reiziger.getAdres());
         }
     }
 
     @Override
     public void delete(Reiziger reiziger) throws SQLException {
+
+        if (adresDao != null && reiziger.getAdres() != null) {
+            adresDao.delete(reiziger.getAdres());
+        }
+
         String verwijderReiziger = "delete from reiziger where reiziger_id = ?";
 
         try(PreparedStatement statement = connection.prepareStatement(verwijderReiziger)){
@@ -75,7 +83,18 @@ public class ReizigerDaoPsql implements IReizigerDao {
             statement.setInt(1, id);
             try(ResultSet result = statement.executeQuery()){
                 if(result.next()){
-                    Reiziger reiziger = configureReiziger(result);
+                    Reiziger reiziger = new Reiziger();
+                    reiziger.setReizigerId(result.getInt("reiziger_id"));
+                    reiziger.setVoorletters(result.getString("voorletters"));
+                    reiziger.setTussenvoegsel(result.getString("tussenvoegsel"));
+                    reiziger.setAchternaam(result.getString("achternaam"));
+                    reiziger.setGeboortedatum(result.getDate("geboortedatum"));
+
+                    if (adresDao != null) {
+                        Adres adres = adresDao.findByReiziger(reiziger);
+                        adres.setReiziger(reiziger);
+                        reiziger.setAdres(adres);
+                    }
 
                     return reiziger;
                 }
@@ -96,7 +115,18 @@ public class ReizigerDaoPsql implements IReizigerDao {
                 List<Reiziger> reizigers = new ArrayList<>();
 
                 while(result.next()){
-                    Reiziger reiziger = configureReiziger(result);
+                    Reiziger reiziger = new Reiziger();
+                    reiziger.setReizigerId(result.getInt("reiziger_id"));
+                    reiziger.setVoorletters(result.getString("voorletters"));
+                    reiziger.setTussenvoegsel(result.getString("tussenvoegsel"));
+                    reiziger.setAchternaam(result.getString("achternaam"));
+                    reiziger.setGeboortedatum(result.getDate("geboortedatum"));
+
+                    if (adresDao != null) {
+                        Adres adres = adresDao.findByReiziger(reiziger);
+                        adres.setReiziger(reiziger);
+                        reiziger.setAdres(adres);
+                    }
 
                     reizigers.add(reiziger);
                 }
@@ -116,7 +146,18 @@ public class ReizigerDaoPsql implements IReizigerDao {
                 List<Reiziger> reizigers = new ArrayList<>();
 
                 while(result.next()){
-                    Reiziger reiziger = configureReiziger(result);
+                    Reiziger reiziger = new Reiziger();
+                    reiziger.setReizigerId(result.getInt("reiziger_id"));
+                    reiziger.setVoorletters(result.getString("voorletters"));
+                    reiziger.setTussenvoegsel(result.getString("tussenvoegsel"));
+                    reiziger.setAchternaam(result.getString("achternaam"));
+                    reiziger.setGeboortedatum(result.getDate("geboortedatum"));
+
+                    if (adresDao != null) {
+                        Adres adres = adresDao.findByReiziger(reiziger);
+                        adres.setReiziger(reiziger);
+                        reiziger.setAdres(adres);
+                    }
 
                     reizigers.add(reiziger);
                 }
@@ -134,15 +175,5 @@ public class ReizigerDaoPsql implements IReizigerDao {
         this.ovChipkaartDao = ovChipkaartDaoPsql;
     }
 
-    private Reiziger configureReiziger(ResultSet rs) throws SQLException{
-        Reiziger reiziger = new Reiziger();
-        reiziger.setReizigerId(rs.getInt("reiziger_id"));
-        reiziger.setVoorletters(rs.getString("voorletters"));
-        reiziger.setTussenvoegsel(rs.getString("tussenvoegsel"));
-        reiziger.setAchternaam(rs.getString("achternaam"));
-        reiziger.setGeboortedatum(rs.getDate("geboortedatum"));
-
-        return reiziger;
-    }
 
 }
