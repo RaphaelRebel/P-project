@@ -36,6 +36,12 @@ public class ReizigerDaoPsql implements IReizigerDao {
         if (adresDao != null && reiziger.getAdres() != null) {
            this.adresDao.save(reiziger.getAdres());
         }
+
+        if(ovChipkaartDao != null && reiziger.getOvChipkaart() != null){
+            for (OvChipkaart ovChipkaart : reiziger.getOvChipkaart()) {
+                ovChipkaartDao.save(ovChipkaart);
+            }
+        }
     }
 
     @Override
@@ -56,10 +62,23 @@ public class ReizigerDaoPsql implements IReizigerDao {
         if (adresDao != null && reiziger.getAdres() != null) {
             adresDao.update(reiziger.getAdres());
         }
+
+        if(ovChipkaartDao != null && reiziger.getOvChipkaart() != null){
+            for(OvChipkaart ovChipkaart : reiziger.getOvChipkaart()){
+                ovChipkaartDao.update(ovChipkaart);
+            }
+        }
+
     }
 
     @Override
     public void delete(Reiziger reiziger) throws SQLException {
+
+        if(ovChipkaartDao != null && reiziger.getOvChipkaart() != null){
+            for (OvChipkaart kaart : reiziger.getOvChipkaart()) {
+                ovChipkaartDao.delete(kaart);
+            }
+        }
 
         if (adresDao != null && reiziger.getAdres() != null) {
             adresDao.delete(reiziger.getAdres());
@@ -92,8 +111,16 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
                     if (adresDao != null) {
                         Adres adres = adresDao.findByReiziger(reiziger);
-                        adres.setReiziger(reiziger);
-                        reiziger.setAdres(adres);
+                        if (adres != null) {
+                            adres.setReiziger(reiziger);
+                            reiziger.setAdres(adres);
+                        }
+                    }
+
+                    if(ovChipkaartDao != null){
+                        List<OvChipkaart> ovChipkaarten = ovChipkaartDao.findByReiziger(reiziger);
+                        reiziger.setOvChipkaart(ovChipkaarten);
+
                     }
 
                     return reiziger;
@@ -124,8 +151,16 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
                     if (adresDao != null) {
                         Adres adres = adresDao.findByReiziger(reiziger);
-                        adres.setReiziger(reiziger);
-                        reiziger.setAdres(adres);
+                        if (adres != null) {
+                            adres.setReiziger(reiziger);
+                            reiziger.setAdres(adres);
+                        }
+                    }
+
+                    if(ovChipkaartDao != null){
+                        List<OvChipkaart> ovChipkaarten = ovChipkaartDao.findByReiziger(reiziger);
+                        reiziger.setOvChipkaart(ovChipkaarten);
+
                     }
 
                     reizigers.add(reiziger);
@@ -155,8 +190,15 @@ public class ReizigerDaoPsql implements IReizigerDao {
 
                     if (adresDao != null) {
                         Adres adres = adresDao.findByReiziger(reiziger);
-                        adres.setReiziger(reiziger);
-                        reiziger.setAdres(adres);
+                        if (adres != null) {
+                            adres.setReiziger(reiziger);
+                            reiziger.setAdres(adres);
+                        }
+                    }
+
+                    if(ovChipkaartDao != null){
+                        List<OvChipkaart> ovChipkaarten = ovChipkaartDao.findByReiziger(reiziger);
+                        reiziger.setOvChipkaart(ovChipkaarten);
                     }
 
                     reizigers.add(reiziger);

@@ -106,6 +106,7 @@ public class AdresDaoPsql implements IAdresDao {
                     adres.setStraat(rs.getString("straat"));
                     adres.setWoonplaats(rs.getString("woonplaats"));
 
+
                     if (this.reizigerDao != null) {
                         adres.setReiziger(reiziger);
                     }
